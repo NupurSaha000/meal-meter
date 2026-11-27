@@ -1,20 +1,46 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Mess Meter
 
-# Run and deploy your AI Studio app
+**Your Mess. Your Voice. Better Meals.**
 
-This contains everything you need to run your app locally.
+Mess Meter is a hostel mess feedback and meal-rating web application that helps students share feedback and helps mess managers improve food services.
 
-View your app in AI Studio: https://ai.studio/apps/9c89c03c-a332-4e50-b4dd-9799bf5efd2a
+## Features
+
+- Student, Manager, and Creator dashboards
+- Meal ratings and anonymous feedback submission
+- Meal management
+- Analytics and feedback insights
+- User management
+- Light and dark theme
+- Responsive interface
+
+## Tech Stack
+
+- React
+- TypeScript
+- Vite
+- Express.js
+- Node.js
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
+1. Install Node.js.
+2. Clone this repository:
+   `git clone https://github.com/NupurSaha000/meal-meter.git`
+3. Open the project folder:
+   `cd meal-meter`
+4. Install dependencies:
    `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
+5. Start the app:
    `npm run dev`
+6. Open the local URL shown in your terminal.
+
+## Demo Notice
+
+The current application uses a local demo data store. It is a prototype and is not yet connected to a production Firebase backend.
+
+Anonymous feedback is a prototype feature and should not be considered a guarantee of anonymity in a production environment.
+
+---
+
+**Your Mess. Your Voice. Better Meals.**
