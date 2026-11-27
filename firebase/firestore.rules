@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global deny by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActiveUser() {
+      return isSignedIn() && userDoc().accountStatus == 'ACTIVE';
+    }
+
+    function hasRole(role) {
+      return isActiveUser() && userDoc().role == role;
+    }
+
+    function isCreator() {
+      return hasRole('CREATOR');
+    }
+
+    function isManagerOrCreator() {
+      return isActiveUser() && (userDoc().role == 'MANAGER' || userDoc().role == 'CREATOR');
+    }
+
+    // Users collection: strict owner-only or Creator read; only Creator/Admin SDK writes roles
+    match /users/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isCreator());
+      allow list: if isCreator();
+      allow create, update, delete: if false; // Managed exclusively by trusted Cloud Functions / Admin SDK
+    }
+
+    // Meals schedule: readable by active users, managed by Manager or Creator
+    match /meals/{mealId} {
+      allow read: if isActiveUser();
+      allow create, update: if isManagerOrCreator()
+        && request.resource.data.keys().hasAll(['mealId', 'mealType', 'menuItems', 'date', 'active'])
+        && request.resource.data.mealType in ['Breakfast', 'Lunch', 'Dinner']
+        && request.resource.data.menuItems is list
+        && request.resource.data.menuItems.size() > 0
+        && request.resource.data.menuItems.size() <= 20
+        && request.resource.data.active is bool;
+      allow delete: if false;
+    }
+
+    // Anonymous Reviews: NEVER contain uid, studentId, email, or name.
+    // Client writes are completely blocked; only Cloud Function submitAnonymousReview writes here.
+    match /reviews/{reviewId} {
+      allow read: if isActiveUser();
+      allow write: if false;
+    }
+
+    // Server-only eligibility ledger (keyed HMAC digests) — zero client read or write access
+    match /review_eligibility/{digest} {
+      allow read, write: if false;
+    }
+
+    // Aggregated analytics summaries
+    match /analytics/{docId} {
+      allow read: if isActiveUser();
+      allow write: if false;
+    }
+  }
+}
